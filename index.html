@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הדשבורדים של רושנרוז</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="רושנרוז">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#262E40">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#F0F1F4;color:#262E40;font:16px/1.5 "Ezer Alchemist",Assistant,"Segoe UI",Arial,sans-serif}
+header{background:#262E40;color:#FFFFFF;border-bottom:3px solid #9C4E3F}
+header div{max-width:960px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}
+header b{font-size:22px}#who{color:#F1ECE5;font-size:15px}
+button{font:inherit;cursor:pointer}.lnk{background:none;border:0;color:inherit;text-decoration:underline;padding:6px}
+.btn{background:#262E40;color:#FFFFFF;border:0;border-radius:8px;padding:10px 22px}
+:focus-visible{outline:3px solid #7086A8;outline-offset:3px}
+main{max-width:960px;margin:auto;padding:36px 20px 60px;text-align:center}
+h1{font-size:24px;margin:0 0 28px}
+#apps{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 20px;list-style:none;margin:0;padding:0}
+#apps li{width:170px}
+#apps a{display:block;color:inherit;text-decoration:none;border-radius:20px;padding:14px 6px}
+#apps a:hover{background:#FFFFFF}
+#apps img{width:112px;height:112px;border-radius:26px;display:block;margin:0 auto 12px}
+#apps b{display:block;font-size:18px}#apps span{color:#5C6B89;font-size:14px}
+#msg{margin:0 auto;max-width:440px}#msg p{margin:0 0 16px}#apps:not(:empty)+#msg{margin-top:32px;color:#5C6B89}
+@media(max-width:480px){#apps{gap:20px 8px}#apps li{width:46%}#apps img{width:96px;height:96px;border-radius:22px}}
+</style></head><body>
+<header><div><b>רושנרוז</b><span id="who"></span></div></header>
+<main><h1>הדשבורדים שלי</h1><ul id="apps"></ul><div id="msg" aria-live="polite"></div></main>
+<script src="config.js?v=20261228-140521"></script><script src="vendor/msal-browser.min.js"></script><script src="app.js?v=20261228-140521"></script>
+</body></html>
