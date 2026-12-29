@@ -148,7 +148,10 @@ ol.steps li{padding-bottom:10px}ol.steps summary{min-height:44px;align-items:cen
 #paper header{background:#1e3a5f;color:#fff;border-radius:14px;padding:20px 26px;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:14px;border:0}
 #paper h1{font-size:25px;font-weight:800;margin:0 0 6px}#paper header p{margin:0;font-size:12.5px;line-height:1.5}#paper header img{width:158px;flex:none}
 #paper header::after{content:none}#paper section{margin-top:18px}#paper section:first-of-type{border-top:5px solid #f5a623;padding-top:12px}#paper section+section{border-top:1px solid #dfe5ea;padding-top:12px}
-#paper h2{font-size:15px;margin:0 0 8px;color:#1e3a5f}#paper .pwho{font-size:12px;color:#5d6b78;margin-top:3px}#paper h3{font-size:13px;margin:14px 0 7px;color:#1e3a5f;border-inline-start:4px solid #f5a623;padding-inline-start:8px}#paper h2+h3,#paper .psub+h3{margin-top:4px}#paper .psub{font-size:12px;color:#5d6b78;margin:-4px 0 8px}
+#paper h2{font-size:15px;margin:0 0 8px;color:#1e3a5f}#cam{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000000;color:#FFFFFF;overflow:hidden}#cam video{width:100%;height:100%;object-fit:contain;display:block}#cam p{position:absolute;inset:35% 20px auto;text-align:center;margin:0;line-height:2.4}
+#cam button{font:inherit;font-size:17px;color:#FFFFFF;background:rgba(0,0,0,.45);border:1px solid #FFFFFF;border-radius:10px;min-height:48px;min-width:92px;padding:6px 14px}#cam button:disabled{opacity:.4}#cam [data-c=torch]{position:absolute;top:14px;inset-inline-start:14px}
+#cam .cbar{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:rgba(0,0,0,.5)}#cam [data-c=shot]{width:72px;height:72px;min-width:0;border-radius:50%;background:#FFFFFF;border:5px solid #9AA3B5;padding:0}#cam .last{position:absolute;bottom:120px;inset-inline-end:16px;width:76px;height:76px;object-fit:cover;border:2px solid #FFFFFF;border-radius:8px}
+#paper .pwho{font-size:12px;color:#5d6b78;margin-top:3px}#paper h3{font-size:13px;margin:14px 0 7px;color:#1e3a5f;border-inline-start:4px solid #f5a623;padding-inline-start:8px}#paper h2+h3,#paper .psub+h3{margin-top:4px}#paper .psub{font-size:12px;color:#5d6b78;margin:-4px 0 8px}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px 18px}.pcard{position:relative;border:1px solid #dfe5ea;border-radius:10px;background:#f7f9fb;padding:9px 12px 10px;text-align:center;break-inside:avoid}
 .pcard p{margin:7px 0 0;font-size:12.5px;line-height:1.35;min-height:34px;color:#1e3a5f}.pno,.pbox{position:absolute;top:9px;font-style:normal;display:grid;place-items:center}
 .pno{right:10px;width:34px;height:34px;border-radius:50%;background:#f5a623;color:#1e3a5f;font-weight:700;font-size:13px}.pbox{left:10px;width:19px;height:19px;border:1px solid #8794a0;border-radius:4px;background:#fff;font-size:14px;line-height:1;color:#23755f}
@@ -377,9 +380,25 @@ function report(){const c=C.find(x=>x.id===OPEN), [title,v]=REPORT[RPT], V=vers(
 const closeReport=()=>{RPT="";document.body.classList.remove("reporting");card()};
 const cur=()=>{const [at,g,n]=EDIT.split("|"),c=C.find(x=>x.id===OPEN);return [list(c,g).find(x=>String(x.n)===n),at,g,c]}, keep=at=>{KEEP=`[data-list="${at}"]`};
 const fresh=(c,v,pics,at)=>{const g=GROUP[v],L=own(c,g),x={n:Math.max(0,...L.map(y=>Math.floor(+y.n)))+1,v,text:"",ask:false,pics};L.push(x);EDIT=`${at}|${g}|${x.n}`;WORDS=true;keep(at);draw();card();const a=$("card").querySelector("textarea[data-tx]");a.focus();a.scrollIntoView({block:"center"})};
-const shots=fs=>[...fs].map(f=>({name:f.name,url:URL.createObjectURL(f)}));
+
+
+const PIC=1600, jpeg=(src,w,h)=>new Promise((ok,no)=>{const k=Math.min(1,PIC/Math.max(w,h)),v=document.createElement("canvas"),x=v.getContext("2d");v.width=Math.round(w*k);v.height=Math.round(h*k);x.fillStyle="#FFFFFF";x.fillRect(0,0,v.width,v.height);x.drawImage(src,0,0,v.width,v.height);v.toBlob(b=>{v.width=v.height=0;b?ok(URL.createObjectURL(b)):no()},"image/jpeg",.85)});
+const small=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>jpeg(i,i.naturalWidth,i.naturalHeight).then(x=>{URL.revokeObjectURL(u);ok(x)},no);i.onerror=no;i.src=u}).catch(()=>URL.createObjectURL(f));
+let QUEUE=Promise.resolve(), PN=0, NOCAM=!navigator.mediaDevices?.getUserMedia;
+const shots=fs=>[...fs].map(f=>{const p={name:f.name,url:"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#"+(++PN)};
+  QUEUE=QUEUE.then(()=>small(f)).then(u=>{const was=p.url;p.url=u;document.querySelectorAll("img").forEach(i=>{if(i.getAttribute("src")===was)i.src=u})});return p});
+const took=(d,P)=>{if(d.new)return fresh(C.find(x=>x.id===OPEN),d.new,P,d.at);const [x,at]=cur();x[d.more]=[...(x[d.more]||[]),...P];keep(at);card()};
+async function camera(input){const d=document.createElement("dialog"),T=[],q=k=>d.querySelector(`[data-c=${k}]`);let s=null,lit=false;d.id="cam";d.setAttribute("aria-label","צילום");
+  d.innerHTML=`<video autoplay playsinline muted></video><p>המצלמה נפתחת…</p><button data-c="torch" hidden>פנס</button><div class="cbar"><button data-c="no">ביטול</button><button data-c="shot" disabled aria-label="צילום"></button><button data-c="ok" disabled>סיום</button></div>`;
+  document.body.append(d);d.showModal();d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>{s?.getTracks().forEach(t=>t.stop());d.remove()});
+  q("no").onclick=()=>d.close();q("ok").onclick=()=>{d.close();took(input.dataset,T)};
+  q("shot").onclick=async()=>{const v=d.querySelector("video");q("shot").disabled=true;try{T.push({name:`צילום ${T.length+1}.jpg`,url:await jpeg(v,v.videoWidth,v.videoHeight)});q("ok").disabled=false;q("ok").textContent=`סיום (${T.length})`;d.querySelector(".last")?.remove();d.insertAdjacentHTML("beforeend",`<img class="last" src="${T.at(-1).url}" alt="הצילום האחרון">`)}finally{q("shot").disabled=false}};
+  try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1440}}});if(!d.isConnected)return s.getTracks().forEach(t=>t.stop());
+    const v=d.querySelector("video"),t=s.getVideoTracks()[0];v.srcObject=s;await v.play();d.querySelector("p").remove();q("shot").disabled=false;if(t.getCapabilities?.().torch){q("torch").hidden=false;q("torch").onclick=()=>t.applyConstraints({advanced:[{torch:lit=!lit}]})}}
+  catch(e){if(!d.isConnected)return;NOCAM=true;d.querySelector("p").innerHTML='אין לדף גישה למצלמה.<br><button data-c="phone">פתיחת מצלמת הטלפון</button>';q("phone").onclick=()=>{d.close();input.click()}}}
 const close=()=>{document.body.classList.remove("open");OPEN=null;const b=BACK&&[...document.querySelectorAll(`[data-id="${BACK}"]`)].find(x=>x.offsetParent);if(b)b.focus()};
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(e.target.id==="shade")return close();if(!b)return;
+document.addEventListener("click",e=>{const cap=e.target.closest("label.add")?.querySelector("input[capture]");if(cap&&!NOCAM){e.preventDefault();return camera(cap)}
+  const b=e.target.closest("button");if(e.target.id==="shade")return close();if(!b)return;
   if(b.id==="close")return close();
   if(b.dataset.report){RPT=b.dataset.report;VER=b.dataset.ver??"";return report()}
   if(b.id==="rback")return closeReport();
@@ -401,10 +420,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(e.ta
   if(b.dataset.y){const c=C.find(x=>x.id===OPEN);c[b.dataset.y]=b.dataset.v==="1";if(c.fix===false){c.fixDate="";c.fixDone=undefined}draw();card()}});
 document.addEventListener("input",e=>{const k=e.target.dataset.tx,s=e.target.dataset.src;if(k)cur()[0][k]=e.target.value;if(s){const c=C.find(x=>x.id===OPEN);(c.src=c.src||{})[s]=e.target.value;const n=$("card").querySelector(`[data-newver="${s}"]`);if(n)n.hidden=!changed(c,s)}});
 document.addEventListener("change",e=>{const p=e.target.dataset.p,d=e.target.dataset;
-  if(d.new)return fresh(C.find(x=>x.id===OPEN),d.new,shots(e.target.files),d.at);
+  if(d.new||d.more)return e.target.files.length?took(d,shots(e.target.files)):undefined;
   if(d.tx==="who"){keep(cur()[1]);return card()}
-  if(d.more){const [x,at]=cur();x[d.more]=[...(x[d.more]||[]),...shots(e.target.files)];keep(at);return card()}
-  if(p){const c=C.find(x=>x.id===OPEN),L=((c.files=c.files||{})[p]=c.files[p]||[]);for(const f of e.target.files)L.push(f.type.startsWith("image/")?{name:f.name,url:URL.createObjectURL(f)}:{name:f.name,doc:true});KEEP=`[data-p="${p}"]`;return card()}
+  if(p){const c=C.find(x=>x.id===OPEN),L=((c.files=c.files||{})[p]=c.files[p]||[]);for(const f of e.target.files)L.push(f.type.startsWith("image/")?shots([f])[0]:{name:f.name,doc:true});KEEP=`[data-p="${p}"]`;return card()}
   if(e.target.dataset.k){C.find(x=>x.id===OPEN)[e.target.dataset.k]=e.target.value;draw();card()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&RPT)closeReport();else if(e.key==="Escape"&&OPEN)close()});
 $("q").addEventListener("input",()=>{F="";document.querySelector(".wrap").classList.toggle("searching",!!$("q").value.trim());draw()});
