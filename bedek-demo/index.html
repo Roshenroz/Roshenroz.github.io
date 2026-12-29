@@ -128,7 +128,7 @@ clip-path:polygon(0 0,50% 8px,100% 0,100% calc(100% - 8px),50% 100%,0 calc(100% 
 .x{min-width:46px;min-height:46px}
 ol.steps li{padding-bottom:10px}ol.steps summary{min-height:44px;align-items:center;font-size:16px}ol.steps li::before{top:14px}ol.steps li::after{top:31px;bottom:-14px}
 .row{font-size:16px;gap:9px 12px}.row label{display:grid;gap:4px;width:100%}.row input[type=date]{font-size:16px;min-height:48px;width:100%}
-.add{width:100%;min-height:48px;font-size:16px}.seg{width:100%}.seg button{flex:1;min-height:48px;font-size:16px}
+.add{width:100%;min-height:48px;font-size:16px}[data-check]{min-height:48px;flex:1}.seg{width:100%}.seg button{flex:1;min-height:48px;font-size:16px}
 }
 
 .cap{font-weight:600;font-size:14px;color:var(--ink2);margin:13px 0 5px}
@@ -140,7 +140,7 @@ ol.steps li{padding-bottom:10px}ol.steps summary{min-height:44px;align-items:cen
 .line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;background:var(--bg);border-radius:8px;padding:7px 12px;margin-top:9px;font-size:14px}.line b{font-weight:600}#card details{scroll-margin-top:112px}
 .itbody{padding:2px 11px 12px;border-top:1px solid var(--line)}.pics.big img{width:112px;height:112px}
 .words{display:block;margin-top:9px;font-size:14px;color:var(--ink2)}.words textarea,.row select,.row input[type=text]{border:1px solid var(--axis);background:var(--surface);border-radius:8px;padding:7px 9px;font:inherit;color:var(--ink)}.words textarea{display:block;width:100%;margin-top:4px;resize:vertical}
-.go{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:8px 18px;font-weight:600}.go:hover:not(:disabled){filter:brightness(1.12)}.plain{background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 14px;color:var(--ink)}button.add{background:none}
+.go{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:8px 18px;font-weight:600}.go:hover:not(:disabled){filter:brightness(1.12)}.plain{background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 14px;color:var(--ink)}button.add{background:none}.plain:disabled{opacity:.5}
 
 #report{position:absolute;inset:0;z-index:9;overflow:auto;background:#D5DAE4;display:none}.reporting #report{display:block}
 .rbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px}#rstate{flex:1;color:var(--mint)}
@@ -297,6 +297,8 @@ function card(){const c=C.find(x=>x.id===OPEN);if(!c)return;const s=stage(c),[t,
   const inp=(f,l)=>`<div class="row"><label>${l} <input type="date" data-k="${f}" value="${c[f]===true?"":c[f]||""}"></label></div>`;
   const yes=(f,l,a,b)=>`<div class="row"><span>${l}</span><span class="seg"><button data-y="${f}" data-v="1" aria-pressed="${c[f]===true}">${a}</button><button data-y="${f}" data-v="0" aria-pressed="${c[f]===false}">${b}</button></span></div>`;
 
+
+  const account=t=>c.paid?yes("paid",t,"כן","עוד לא")+inp("paidDate","גמר חשבון נעשה ב-"):yes("paid",t,"כן","עוד לא").replace(/<\/div>$/,`<button class="plain" data-check="1" ${c.paidAsk===TODAY?"disabled":""}>בדיקה</button>${c.paidAsk?`<span>נשלח לבדיקה ב-${show(c.paidAsk)}</span>`:""}</div>`)+(c.paidAsk?`<div class="note" data-asked="1">בטיוטה ההודעה לא נשלחת באמת. מה שדנה תקבל: "האם נעשה גמר חשבון ללקוח ${E(c.name)}${c.town?" מ"+E(c.town):""}?"</div>`:"");
   const files=(k,l,a)=>`<div class="pics">${((c.files||{})[k]||[]).map(x=>x.url?`<img src="${x.url}" alt="${E(x.name)}">`:`<i class="${x.doc?"doc":""}">${E(x.name)}</i>`).join("")}</div><label class="add">${l}<input type="file" ${a} multiple data-p="${k}"></label>`;
   const li=(done,now,title,body,sum)=>`<li class="${done?"done":now?"now":""}"><details data-t="${E(title)}" data-now="${now?1:""}" ${now?"open":""}><summary><b>${title}</b><span>${sum||(done?"בוצע":"")}</span></summary>${body}</details></li>`;
   const pic=L=>(L||[]).map(x=>`<img src="${x.url}" alt="${E(x.name)}">`).join("");
@@ -346,11 +348,11 @@ function card(){const c=C.find(x=>x.id===OPEN);if(!c)return;const s=stage(c),[t,
   <ol class="steps">${plain(c)?li(c.done,!c.done,c.done?"בוצע":"פתוח",yes("done","בוצע?","כן","עוד לא")+(c.done?inp("doneDate","בוצע ב-"):"")+files("done","＋ תמונה או מסמך",'accept=".pdf,.doc,.docx,image/*"'),c.done?show(c.doneDate)||"בלי תאריך":""):`${phase(c)==="del"?`<li class="sec">מסירה</li>
   ${tourStep("t1",LABEL.t1)}
   ${askStep("a1",LABEL.a1)}
-  ${li(mended(c)&&c.paid,s==="mend","תיקונים + גמר חשבון",(list(c,"del").length?repairs("mend","del"):["t1","a1"].includes(s)?locked:yes("mended","התיקונים הסתיימו?","כן","עוד לא"))+yes("paid","גמר חשבון נעשה? (באחריות דנה)","כן","עוד לא")+(c.paid?inp("paidDate","גמר חשבון נעשה ב-"):"")+files("mend","＋ תמונות או מסמך",'accept=".pdf,.doc,.docx,image/*"'),inWork(c,"del").length?count(c,"del"):"")}
+  ${li(mended(c)&&c.paid,s==="mend","תיקונים + גמר חשבון",(list(c,"del").length?repairs("mend","del"):["t1","a1"].includes(s)?locked:yes("mended","התיקונים הסתיימו?","כן","עוד לא"))+account("גמר חשבון נעשה? (באחריות דנה)"),inWork(c,"del").length?count(c,"del"):"")}
   ${tourStep("t2",LABEL.t2)}
   ${askStep("a2",LABEL.a2)}
 `:left(c).length||c.mended!==undefined||c.paid!==undefined?`<li class="sec">מסירה</li>
-  ${li(!left(c).length,!!left(c).length,"מה שנשאר מהמסירה",(c.mended===undefined?"":yes("mended","התיקונים מהמסירה הסתיימו?","כן","עוד לא"))+(c.paid===undefined?"":yes("paid","גמר חשבון נעשה?","כן","עוד לא")+(c.paid?inp("paidDate","גמר חשבון נעשה ב-"):"")),left(c).join(", "))}`:""}
+  ${li(!left(c).length,!!left(c).length,"מה שנשאר מהמסירה",(c.mended===undefined?"":yes("mended","התיקונים מהמסירה הסתיימו?","כן","עוד לא"))+(c.paid===undefined?"":account("גמר חשבון נעשה?")),left(c).join(", "))}`:""}
   ${li(hasKey(c),!c.start&&(s==="a2"&&!waits(c,"r2")||s==="nodate"),"🔑 קבלת מפתח",`<div class="row muted">אפשר למלא בכל שלב של המסירה. מהתאריך הזה נספרת שנת הבדק.</div>`+inp("start","המפתח נמסר ב-")+(c.start?`<div class="row muted">סיום הבדק: ${show(end(c))}</div>`:""),show(c.start))}
   ${!c.start&&phase(c)==="del"?"":`<li class="sec">שנת בדק</li>
   ${tourStep("tour","סיור סוף שנת בדק + דו\"ח",c.start?`<div class="row muted">לתאם מ-${show(tourBy(c))}</div>`:"")}
@@ -390,12 +392,12 @@ const shots=fs=>[...fs].map(f=>{const p={name:f.name,url:"data:image/gif;base64,
 const took=(d,P)=>{if(d.new)return fresh(C.find(x=>x.id===OPEN),d.new,P,d.at);const [x,at]=cur();x[d.more]=[...(x[d.more]||[]),...P];keep(at);card()};
 async function camera(input){const d=document.createElement("dialog"),T=[],q=k=>d.querySelector(`[data-c=${k}]`);let s=null,lit=false;d.id="cam";d.setAttribute("aria-label","צילום");
   d.innerHTML=`<video autoplay playsinline muted></video><p>המצלמה נפתחת…</p><button data-c="torch" hidden>פנס</button><div class="cbar"><button data-c="no">ביטול</button><button data-c="shot" disabled aria-label="צילום"></button><button data-c="ok" disabled>סיום</button></div>`;
-  document.body.append(d);d.showModal();d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>{s?.getTracks().forEach(t=>t.stop());d.remove()});
-  q("no").onclick=()=>d.close();q("ok").onclick=()=>{d.close();took(input.dataset,T)};
-  q("shot").onclick=async()=>{const v=d.querySelector("video");q("shot").disabled=true;try{T.push({name:`צילום ${T.length+1}.jpg`,url:await jpeg(v,v.videoWidth,v.videoHeight)});q("ok").disabled=false;q("ok").textContent=`סיום (${T.length})`;d.querySelector(".last")?.remove();d.insertAdjacentHTML("beforeend",`<img class="last" src="${T.at(-1).url}" alt="הצילום האחרון">`)}finally{q("shot").disabled=false}};
+  document.body.append(d);d.showModal();d.addEventListener("keydown",e=>e.stopPropagation());const end=()=>{s?.getTracks().forEach(t=>t.stop());d.remove()};d.addEventListener("close",end);
+  q("no").onclick=end;q("ok").onclick=()=>{end();took(input.dataset,T)};
+  q("shot").onclick=async()=>{const v=d.querySelector("video");d.querySelector(".fail")?.remove();q("shot").disabled=true;try{T.push({name:`צילום ${T.length+1}.jpg`,url:await jpeg(v,v.videoWidth,v.videoHeight)});q("ok").disabled=false;q("ok").textContent=`סיום (${T.length})`;d.querySelector(".last")?.remove();d.insertAdjacentHTML("beforeend",`<img class="last" src="${T.at(-1).url}" alt="הצילום האחרון">`)}catch(e){d.querySelector(".cbar").insertAdjacentHTML("beforebegin",`<p class="fail">הצילום לא נקלט. אפשר לצלם שוב.</p>`)}finally{q("shot").disabled=false}};
   try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1440}}});if(!d.isConnected)return s.getTracks().forEach(t=>t.stop());
     const v=d.querySelector("video"),t=s.getVideoTracks()[0];v.srcObject=s;await v.play();d.querySelector("p").remove();q("shot").disabled=false;if(t.getCapabilities?.().torch){q("torch").hidden=false;q("torch").onclick=()=>t.applyConstraints({advanced:[{torch:lit=!lit}]})}}
-  catch(e){if(!d.isConnected)return;NOCAM=true;d.querySelector("p").innerHTML='אין לדף גישה למצלמה.<br><button data-c="phone">פתיחת מצלמת הטלפון</button>';q("phone").onclick=()=>{d.close();input.click()}}}
+  catch(e){if(!d.isConnected)return;NOCAM=true;d.querySelector("p").innerHTML='אין לדף גישה למצלמה.<br><button data-c="phone">פתיחת מצלמת הטלפון</button>';q("phone").onclick=()=>{end();input.click()}}}
 const close=()=>{document.body.classList.remove("open");OPEN=null;const b=BACK&&[...document.querySelectorAll(`[data-id="${BACK}"]`)].find(x=>x.offsetParent);if(b)b.focus()};
 document.addEventListener("click",e=>{const cap=e.target.closest("label.add")?.querySelector("input[capture]");if(cap&&!NOCAM){e.preventDefault();return camera(cap)}
   const b=e.target.closest("button");if(e.target.id==="shade")return close();if(!b)return;
@@ -404,6 +406,7 @@ document.addEventListener("click",e=>{const cap=e.target.closest("label.add")?.q
   if(b.id==="rback")return closeReport();
   if(b.id==="rprint")return window.print();
   if(b.id==="rok"){const c=C.find(x=>x.id===OPEN),V=((c.vers=c.vers||{})[RPT]=vers(c,RPT));V.push({n:(V.at(-1)?.n||0)+1,date:TODAY,items:copy(inReport(c,RPT)),src:(c.src||{})[RPT]||""});c[RPT]=TODAY;c.pass=(c.pass||[]).filter(r=>r!==RPT);delete c[RPT+"E"];delete c[RPT+"C"];draw();const k=RPT;closeReport();$("card").querySelector(`[data-ask="${k}"]`)?.closest("li").scrollIntoView({block:"center"});return}
+  if(b.dataset.check){const li=b.closest("li"),at=[...$("card").querySelectorAll("li")].indexOf(li);C.find(x=>x.id===OPEN).paidAsk=TODAY;card();$("card").querySelectorAll("li")[at]?.querySelector("details")?.setAttribute("open","");return}
   if(b.dataset.blank)return fresh(C.find(x=>x.id===OPEN),b.dataset.blank,[],b.dataset.at);
   if(b.dataset.words){WORDS=true;keep(cur()[1]);return card()}
   if(b.dataset.old){OLD=!OLD;keep("t2");return card()}
