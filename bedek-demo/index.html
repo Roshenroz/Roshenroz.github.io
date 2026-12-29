@@ -93,8 +93,9 @@ ol.steps li.now::before{background:var(--warn);border-color:var(--warn)}
 ol.steps b{display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:5px;font-size:14px}
 .row input[type=date]{border:1px solid var(--axis);background:var(--surface);border-radius:8px;padding:5px 9px}
-.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:var(--surface);padding:5px 13px;font-size:14px}
+
+.seg{display:inline-flex;border:1px solid var(--bar);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#DDE5F1;color:var(--sel);font-weight:600;padding:5px 13px;font-size:14px}.seg button+button{border-inline-start:1px solid var(--bar)}.seg button:hover:not([aria-pressed=true]){background:#CBD7E8}
 .seg button[aria-pressed=true]{background:var(--sel);color:var(--surface)}
 .note{border-inline-start:3px solid var(--steel);background:var(--bg);border-radius:8px;padding:10px 13px;margin-top:10px;font-size:14px;white-space:pre-line}
 ol.steps summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-height:26px}
@@ -140,7 +141,7 @@ ol.steps li{padding-bottom:10px}ol.steps summary{min-height:44px;align-items:cen
 .line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;background:var(--bg);border-radius:8px;padding:7px 12px;margin-top:9px;font-size:14px}.line b{font-weight:600}#card details{scroll-margin-top:112px}
 .itbody{padding:2px 11px 12px;border-top:1px solid var(--line)}.pics.big img{width:112px;height:112px}
 .words{display:block;margin-top:9px;font-size:14px;color:var(--ink2)}.words textarea,.row select,.row input[type=text]{border:1px solid var(--axis);background:var(--surface);border-radius:8px;padding:7px 9px;font:inherit;color:var(--ink)}.words textarea{display:block;width:100%;margin-top:4px;resize:vertical}
-.go{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:8px 18px;font-weight:600}.go:hover:not(:disabled){filter:brightness(1.12)}.plain{background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 14px;color:var(--ink)}button.add{background:none}.plain:disabled{opacity:.5}
+.go{background:var(--red);color:#FFFFFF;border:0;border-radius:8px;padding:8px 18px;font-weight:600}.go:hover:not(:disabled){filter:brightness(1.12)}.plain{background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 14px;color:var(--ink)}button.add{background:none}.go:disabled{opacity:.45;cursor:default}
 
 #report{position:absolute;inset:0;z-index:9;overflow:auto;background:#D5DAE4;display:none}.reporting #report{display:block}
 .rbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px}#rstate{flex:1;color:var(--mint)}
@@ -298,7 +299,7 @@ function card(){const c=C.find(x=>x.id===OPEN);if(!c)return;const s=stage(c),[t,
   const yes=(f,l,a,b)=>`<div class="row"><span>${l}</span><span class="seg"><button data-y="${f}" data-v="1" aria-pressed="${c[f]===true}">${a}</button><button data-y="${f}" data-v="0" aria-pressed="${c[f]===false}">${b}</button></span></div>`;
 
 
-  const account=t=>c.paid?yes("paid",t,"כן","עוד לא")+inp("paidDate","גמר חשבון נעשה ב-"):yes("paid",t,"כן","עוד לא").replace(/<\/div>$/,`<button class="plain" data-check="1" ${c.paidAsk===TODAY?"disabled":""}>בדיקה</button>${c.paidAsk?`<span>נשלח לבדיקה ב-${show(c.paidAsk)}</span>`:""}</div>`)+(c.paidAsk?`<div class="note" data-asked="1">בטיוטה ההודעה לא נשלחת באמת. מה שדנה תקבל: "האם נעשה גמר חשבון ללקוח ${E(c.name)}${c.town?" מ"+E(c.town):""}?"</div>`:"");
+  const account=t=>c.paid?yes("paid",t,"כן","עוד לא")+inp("paidDate","גמר חשבון נעשה ב-"):yes("paid",t,"כן","עוד לא").replace(/<\/div>$/,`<button class="go" data-check="1" ${c.paidAsk===TODAY?"disabled":""}>בדיקה</button>${c.paidAsk?`<span>נשלח לבדיקה ב-${show(c.paidAsk)}</span>`:""}</div>`)+(c.paidAsk?`<div class="note" data-asked="1">בטיוטה ההודעה לא נשלחת באמת. מה שדנה תקבל: "האם נעשה גמר חשבון ללקוח ${E(c.name)}${c.town?" מ"+E(c.town):""}?"</div>`:"");
   const files=(k,l,a)=>`<div class="pics">${((c.files||{})[k]||[]).map(x=>x.url?`<img src="${x.url}" alt="${E(x.name)}">`:`<i class="${x.doc?"doc":""}">${E(x.name)}</i>`).join("")}</div><label class="add">${l}<input type="file" ${a} multiple data-p="${k}"></label>`;
   const li=(done,now,title,body,sum)=>`<li class="${done?"done":now?"now":""}"><details data-t="${E(title)}" data-now="${now?1:""}" ${now?"open":""}><summary><b>${title}</b><span>${sum||(done?"בוצע":"")}</span></summary>${body}</details></li>`;
   const pic=L=>(L||[]).map(x=>`<img src="${x.url}" alt="${E(x.name)}">`).join("");
