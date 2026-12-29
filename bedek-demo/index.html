@@ -296,14 +296,17 @@ function card(){const c=C.find(x=>x.id===OPEN);if(!c)return;const s=stage(c),[t,
   const li=(done,now,title,body,sum)=>`<li class="${done?"done":now?"now":""}"><details data-t="${E(title)}" data-now="${now?1:""}" ${now?"open":""}><summary><b>${title}</b><span>${sum||(done?"בוצע":"")}</span></summary>${body}</details></li>`;
   const pic=L=>(L||[]).map(x=>`<img src="${x.url}" alt="${E(x.name)}">`).join("");
   const add=(d,l)=>`<label class="add">${l}<input type="file" accept="image/*" multiple ${d}></label>`;
+
+  const PHONE=matchMedia("(pointer:coarse)").matches, shoot=(d,l)=>PHONE?`<label class="add">${l}<input type="file" accept="image/*" capture="environment" ${d}></label>`:add(d,l);
+  const morePics=l=>shoot('data-more="pics"',PHONE?"＋ צילום נוסף":l)+(PHONE?add('data-more="pics"',"＋ תמונה מהגלריה"):"");
   const seg=(d,l,v,a,b)=>`<div class="row"><span>${l}</span><span class="seg"><button data-set="${d}" data-v="1" aria-pressed="${v===true}">${a}</button><button data-set="${d}" data-v="0" aria-pressed="${v!==true}">${b}</button></span></div>`;
   const kinds=x=>`<div class="row"><span class="seg">${[["do","לביצוע"],["ask","בבירור"],["quote","הצעת מחיר"]].map(([k,l])=>`<button data-kind="${k}" aria-pressed="${kindOf(x)===k}">${l}</button>`).join("")}</span></div>`+seg("urgent","דחוף?",x.urgent===true,"דחוף","רגיל");
   const words=x=>`<label class="words">מה צריך לעשות, ואיפה בבית<textarea data-tx="text" rows="2">${E(x.text)}</textarea></label>`;
 
   const item=(at,g,x,fixing)=>{const on=EDIT===`${at}|${g}|${x.n}`, st=x.quote?["הצעת מחיר","act"]:x.ask?["בבירור","act"]:!fixing?x.done?["בוצע","ok"]:null:x.done?["בוצע","ok"]:x.by?[`עד ${show(x.by)}`,x.by<TODAY?"late":"set"]:["פתוח",""];
     return `<div class="it ${on?"on":""}"><button class="itrow" data-open="${at}|${g}|${x.n}" aria-expanded="${on}"><i class="no">${x.n}</i>${(x.pics||[])[0]?`<img src="${x.pics[0].url}" alt="">`:""}<span>${E(x.text)||'<em class="muted">בלי תיאור</em>'}${fixing&&x.who?`<small>${E(whom(x))}</small>`:""}</span><span class="tags">${x.urgent&&!x.done?'<span class="tag late">דחוף</span>':""}${st?`<span class="tag ${st[1]}">${st[0]}</span>`:""}</span></button>${!on?"":`<div class="itbody"><div class="pics big">${pic(x.pics)}</div>`+(fixing?
-      (WORDS?add('data-more="pics"',"＋ עוד תמונה מהסיור")+words(x):"")+kinds(x)+(x.quote?"":`<div class="row"><label>מי מטפל <select data-tx="who"><option value=""></option>${WHO.map(w=>`<option ${x.who===w?"selected":""}>${w}</option>`).join("")}</select></label>${x.who==="אחר"?`<label>פירוט <input type="text" data-tx="whoNote" value="${E(x.whoNote)}"></label>`:""}<label>עד תאריך <input type="date" data-tx="by" value="${x.by||""}"></label></div>`+seg("done","התיקון",x.done,"בוצע","עוד לא")+`<div class="pics big">${pic(x.after)}</div>`+add('data-more="after"',"＋ תמונה אחרי התיקון")):
-      words(x)+kinds(x)+add('data-more="pics"',"＋ עוד תמונה"))+
+      (WORDS?morePics("＋ עוד תמונה מהסיור")+words(x):"")+kinds(x)+(x.quote?"":`<div class="row"><label>מי מטפל <select data-tx="who"><option value=""></option>${WHO.map(w=>`<option ${x.who===w?"selected":""}>${w}</option>`).join("")}</select></label>${x.who==="אחר"?`<label>פירוט <input type="text" data-tx="whoNote" value="${E(x.whoNote)}"></label>`:""}<label>עד תאריך <input type="date" data-tx="by" value="${x.by||""}"></label></div>`+seg("done","התיקון",x.done,"בוצע","עוד לא")+`<div class="pics big">${pic(x.after)}</div>`+add('data-more="after"',"＋ תמונה אחרי התיקון")):
+      words(x)+kinds(x)+morePics("＋ עוד תמונה"))+
       `<div class="row"><button class="go" data-ok="1">סיום</button>${fixing&&!WORDS?'<button class="plain" data-words="1">עריכת הסעיף</button>':'<button class="plain" data-del="1">מחיקת הסעיף</button>'}</div></div>`}</div>`};
   const verName=(v,all)=>`${all.length>1||v.n>1?`גרסה ${v.n} · `:""}${show(v.date)}`;
   const verLinks=(r,v,i)=>(v.items?`<button data-report="${r}" data-ver="${i}">תצוגה</button>`:"")+(v.url?`<a href="${E(v.url)}" target="_blank" rel="noopener">הקובץ (PDF)</a>`:"");
@@ -314,7 +317,7 @@ function card(){const c=C.find(x=>x.id===OPEN);if(!c)return;const s=stage(c),[t,
       `<div data-newver="${r}" ${changed(c,r)?"":"hidden"}><div class="note">היו שינויים אחרי הדו"ח האחרון. הדו"ח שיצא נשאר כמו שהוא, וגרסה חדשה חוזרת לאישור.</div><div class="row"><button class="go" data-report="${r}">הכן גרסה ${V.at(-1).n+1}</button></div></div>`};
   const outOn=r=>vers(c,r).length?"":inp(r,"הדו\"ח יצא ב-");
   const some=(n,one,more)=>n===1?`סעיף אחד${one}`:`${n} סעיפים${more}`;
-  const adders=(v,at)=>`<div class="row">${add(`data-new="${v}" data-at="${at}"`,"＋ סעיף עם תמונה")}<button class="add" data-blank="${v}" data-at="${at}">＋ סעיף בלי תמונה</button></div>`;
+  const adders=(v,at)=>`<div class="row">${shoot(`data-new="${v}" data-at="${at}"`,"＋ סעיף עם תמונה")}<button class="add" data-blank="${v}" data-at="${at}">＋ סעיף בלי תמונה</button></div>`;
 
   const visit=v=>{const g=GROUP[v], L=list(c,g).filter(x=>x.v===v), gone=approved(c,OUT[v]), old=v==="t2"&&!gone?list(c,g).filter(x=>x.v==="t1"&&!x.done):[];
     return `<div data-list="${v}">${old.length?`<div class="line"><b>${some(old.length," עוד פתוח"," עוד פתוחים")} מהסיור הראשון</b><button class="plain" data-old="1" aria-expanded="${OLD}">${OLD?"הסתרה":"הצגה"}</button></div>${OLD?old.map(x=>item(v,g,x,true)).join(""):""}`:""}`+
