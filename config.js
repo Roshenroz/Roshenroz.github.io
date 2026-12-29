@@ -12,7 +12,7 @@ window.CFG = {
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJTOKZNKRXKMSNHI4RHC2EOX565J" },
     { id: "fleet", name: "צי רכבים", sub: "רישיונות, ביטוח וטיפולים", url: "/fleet-dashboard/",
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJSNKHYEI7QEENFKQUIF56UQEXGF" },
-    { id: "finance", name: "כלכלת החברה", sub: "תזרים, יעד ופרויקטים", url: "/finance-dashboard/",
+    { id: "finance", name: "כלכלת החברה", sub: "תזרים, יעד וחובות", url: "/finance-dashboard/",
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJSF2FJZ3AS75NEJ4APWGH5YA7WC" },
   ],
 };
