@@ -16,5 +16,7 @@ window.CFG = {
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJSF2FJZ3AS75NEJ4APWGH5YA7WC" },
     { id: "projects", name: "פרויקטים בביצוע", sub: "פרויקטים, משימות וכספים", url: "/projects-dashboard/",
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJQSQKHREMZQFVDYHGCMBPDLLYTS" },
+    { id: "contacts", name: "אנשי קשר", sub: "טלפון, מייל וכתובת", url: "/contacts-dashboard/",
+      driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJXAORI4ZNYJRZEY5FUJX7GW2BUH" },
   ],
 };
