@@ -7,7 +7,7 @@ window.CFG = {
   scopes: ["User.Read", "Files.ReadWrite.All"],   // the same as in the dashboards, so one sign-in serves all of them
   apps: [
     { id: "leads", name: "לידים", sub: "לידים והזדמנויות", url: "/leads-dashboard/",
-      driveId: "b!aRb-rAG-Zkqm4xhPuOy1mGHlvAKVw1hJuj0CzrQDQrtX-xX0BpxBRb4cNtFjHVEl", itemId: "01WVZSGPSFMM2JF7U2E5B3JM2E6OGWDEI5" },
+      driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJUOXGDLZU37TJBIZPGRQOEGCUPM" },
     { id: "planning", name: "תכנון ביצוע", sub: "משפחות בליווי תכנון", url: "/planning-dashboard/",
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJTOKZNKRXKMSNHI4RHC2EOX565J" },
     { id: "fleet", name: "צי רכבים", sub: "רישיונות, ביטוח וטיפולים", url: "/fleet-dashboard/",
