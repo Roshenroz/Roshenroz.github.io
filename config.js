@@ -18,5 +18,7 @@ window.CFG = {
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJQSQKHREMZQFVDYHGCMBPDLLYTS" },
     { id: "contacts", name: "אנשי קשר", sub: "טלפון, מייל וכתובת", url: "/contacts-dashboard/",
       driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJXAORI4ZNYJRZEY5FUJX7GW2BUH" },
+    { id: "payroll", name: "שכר עובדים", sub: "שכר ותנאי העסקה", url: "/payroll-dashboard/",
+      driveId: "b!qP_ZVmLkL0ye5-0tabv7WLm_zJhIo9ZOgjWdiPkfKSZ4VuT0ScnmQavyLtw8bmVu", itemId: "01XL42YJWNS4JPUG3CP5BJ567YMSPWFLAG" },
   ],
 };
